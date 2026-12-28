@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EU & 中东全站定价 & 保本 ACoS 试算器</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+    --warn-text: #92400e;
+    --danger-bg: #fef2f2;
+    --danger-border: #fca5a5;
+    --danger-text: #991b1b;
+    --ok-bg: #ecfdf5;
+    --ok-text: #065f46;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .badge-warn {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border: 1px solid var(--warn-border);
+  }
+  .badge-danger {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border: 1px solid var(--danger-border);
+  }
+  .badge-ok {
+    background: var(--ok-bg);
+    color: var(--ok-text);
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+  }
+  .presets, .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+  .btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #f9fafb; border-color: #d1d5db; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fafafa;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill input { margin: 0; cursor: pointer; }
+  .alerts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+  .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .alert-info { background: var(--primary-soft); border-color: #bfdbfe; color: #1e40af; }
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 820px;
+  }
+  th, td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child,
+  th:nth-child(2), td:nth-child(2) {
+    text-align: left;
+  }
+  th {
+    background: #f9fafb;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    position: sticky;
+    top: 0;
+  }
+  tr:hover td { background: #f8fafc; }
+  tr.row-efn td { background: #fffcf0; }
+  .price-main { font-weight: 700; color: #111827; font-size: 14px; }
+  .sub-note { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .profit-pos { color: #059669; font-weight: 600; }
+  .profit-low { color: #d97706; font-weight: 600; }
+  .profit-neg { color: #dc2626; font-weight: 700; }
+  .fx-details summary {
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    user-select: none;
+  }
+  .fx-details .grid { margin-top: 10px; }
+  .footer-notes {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .footer-notes code {
+    background: #f3f4f6;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 640px) {
+    .container { padding: 10px; }
+    header h1 { font-size: 17px; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>EU & 中东全站定价 & 保本 ACoS 试算器 <span class="badge">纯前端 · 0 敏感数据</span></h1>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">覆盖 DE / FR / NL / PL / BE / IE / SE / IT / ES + SA / AE · 口径对齐 2026-11 对账单与 2027 EU FBA 新政</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="btnReset">重置默认</button>
+      <button class="btn btn-primary" id="btnCopyMd">复制 Markdown 表格</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>1. 产品成本与口径参数</span>
+      <span id="exEurBadge" class="badge badge-ok">折合出厂 €21.51</span>
+    </h2>
+
+    <div class="grid">
+      <div class="field" style="grid-column: span 2;">
+        <label>产品名称 / 备注（可选）</label>
+        <input id="prodName" type="text" placeholder="例如：#304不锈钢煎盘+盖 5件套">
+      </div>
+      <div class="field">
+        <label>出厂价币种</label>
+        <select id="exCurrency">
+          <option value="USD" selected>USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>出厂价</label>
+        <input id="exCost" type="number" step="0.01" value="24.67">
+      </div>
+      <div class="field">
+        <label>头程运费 (€)</label>
+        <input id="freight" type="number" step="0.1" value="6.00">
+      </div>
+      <div class="field">
+        <label>DE 实测 FBA 费 (€)</label>
+        <input id="deFba" type="number" step="0.01" value="7.69">
+      </div>
+      <div class="field">
+        <label>仓储预留 (€)</label>
+        <input id="storage" type="number" step="0.05" value="1.50">
+      </div>
+      <div class="field">
+        <label>欧洲尺寸档位</label>
+        <select id="tier">
+          <option value="oversize" selected>大件 (Oversize)</option>
+          <option value="standard">标准包裹 (Standard)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>DE 锁定售价 (€，留空自动算)</label>
+        <input id="dePrice" type="number" step="0.01" placeholder="留空自动反推">
+      </div>
+      <div class="field">
+        <label>目标运营费后利润 (€)</label>
+        <input id="targetProfit" type="number" step="0.5" value="10.0">
+      </div>
+      <div class="field">
+        <label>EFN 防亏保底利润 (€)</label>
+        <input id="efnMinProfit" type="number" step="0.5" value="6.5">
+      </div>
+      <div class="field">
+        <label>退货预留 (%)</label>
+        <input id="retRate" type="number" step="0.5" value="5.0">
+      </div>
+      <div class="field">
+        <label>店铺维度 · DE 运营费 (%)</label>
+        <input id="opDe" type="number" step="0.5" value="5.0">
+      </div>
+      <div class="field">
+        <label>店铺维度 · 其他站运营费 (%)</label>
+        <input id="opOther" type="number" step="0.5" value="7.0">
+      </div>
+      <div class="field">
+        <label>产品维度 · 特例费率 (%)</label>
+        <input id="opProd" type="number" step="0.5" placeholder="留空按店铺">
+      </div>
+    </div>
+
+    <div class="presets">
+      <span style="font-size:12px;color:var(--muted);">产品特例快捷档（与店铺费率<strong>取其小</strong>）：</span>
+      <button class="btn btn-sm active" data-op-prod="">无特例（仅店铺 5%/7%）</button>
+      <button class="btn btn-sm" data-op-prod="3">三层钢 (3%)</button>
+      <button class="btn btn-sm" data-op-prod="3.5">不粘/拆柄 (3.5%)</button>
+      <button class="btn btn-sm" data-op-prod="4">铸铁新品 (4%)</button>
+    </div>
+
+    <div class="toggles">
+      <label class="toggle-pill"><input type="checkbox" id="frPanEu" checked> FR 泛欧本地仓</label>
+      <label class="toggle-pill"><input type="checkbox" id="itPanEu"> IT 泛欧本地仓</label>
+      <label class="toggle-pill"><input type="checkbox" id="esPanEu"> ES 泛欧本地仓</label>
+      <label class="toggle-pill"><input type="checkbox" id="lowPriceComm" checked> 启用 EU ≤€20 佣金 8%</label>
+      <label class="toggle-pill"><input type="checkbox" id="nonEu5Main"> 主表应用 Non-EU4 5% 新品佣金</label>
+      <label class="toggle-pill"><input type="checkbox" id="fuel2027"> 计入 2027 欧陆 2% 燃油附加费</label>
+      <label class="toggle-pill"><input type="checkbox" id="showMe" checked> 含中东 (SA / AE)</label>
+      <label class="toggle-pill"><input type="checkbox" id="showNewSel" checked> 显示 Non-EU4 5% 新选品 3 阶段</label>
+    </div>
+
+    <details class="fx-details">
+      <summary>展开高级设置：汇率与保守头程 (€)</summary>
+      <div class="grid">
+        <div class="field">
+          <label>保守头程 (€，可选对比)</label>
+          <input id="freightCons" type="number" step="0.1" placeholder="留空不显示">
+        </div>
+        <div class="field">
+          <label>USD / EUR</label>
+          <input id="fxUsd" type="number" step="0.0001" value="1.1468">
+        </div>
+        <div class="field">
+          <label>EUR / PLN</label>
+          <input id="fxPln" type="number" step="0.01" value="4.25">
+        </div>
+        <div class="field">
+          <label>EUR / SEK</label>
+          <input id="fxSek" type="number" step="0.01" value="11.40">
+        </div>
+        <div class="field">
+          <label>EUR / SAR</label>
+          <input id="fxSar" type="number" step="0.01" value="4.21">
+        </div>
+        <div class="field">
+          <label>EUR / AED</label>
+          <input id="fxAed" type="number" step="0.01" value="4.12">
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div id="alerts" class="alerts"></div>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>2. 全站点定价与保本 ACoS 测算表</span>
+      <span id="summaryPill" style="font-size:12px;color:var(--muted);font-weight:400;"></span>
+    </h2>
+    <div class="table-wrap">
+      <table id="resultTable">
+        <thead>
+          <tr>
+            <th>站点</th>
+            <th>角色定位</th>
+            <th>建议后台标价</th>
+            <th>折合 EUR</th>
+            <th>VAT</th>
+            <th>佣金</th>
+            <th>运营费</th>
+            <th>预估配送费</th>
+            <th>运营费后利润</th>
+            <th>保本 ACoS</th>
+            <th>运营费前利润</th>
+          </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="newSelCard">
+    <h2 class="card-title">
+      <span>3. Non-EU4（PL / NL / BE / IE）5% 新选品 3 阶段定价</span>
+      <span class="badge badge-ok" id="nsQuotaBadge">大件父体限 50 件 / 120 天</span>
+    </h2>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.6;">
+      规则核验：符合条件的 Prime 新品销售佣金降至 <strong>5%</strong>，有效期 <strong>120 天</strong>，<strong>按父体共享额度</strong>（标准尺寸 <code>100 件</code> / 大件 <code>50 件</code>，变体不可重复计入）。后台「预计费用」默认仍按 15% 预估，实际额度与 UTC 起止时间以「新品入仓优惠计划控制面板 → 新加入 Prime 销售折扣」清单为准；<strong>Stage 1 破冰禁开 Coupon</strong>。
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>站点</th>
+            <th>梯队建议</th>
+            <th>预估 FBA</th>
+            <th>Stage 1 破冰价</th>
+            <th>破冰 5% 费后利 (费前)</th>
+            <th>Stage 2 收割价</th>
+            <th>收割 5% 保本</th>
+            <th>Stage 3 回调价 (15%)</th>
+            <th>15% 费后利 (保本)</th>
+            <th>满额可省佣金</th>
+          </tr>
+        </thead>
+        <tbody id="newSelBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card footer-notes">
+    <strong>核心规则速查（2026-11 对账单 & 2027 EU 新政）：</strong><br>
+    • <strong>标准包裹红线</strong>：2027-01-15 起放宽至 <code>45.5×34×26.4cm / 12.3kg / 体积重8.2kg</code>；标准超尺寸 <code>6.0kg</code> 为跳档悬崖，未做 SIPP 另收 <code>€1.18–€1.68</code>。<br>
+    • <strong>EU 佣金悬崖</strong>：家居厨具 <code>≤ €20.00</code> 佣金 <strong>8%</strong>，<code>&gt; €20.00</code> 跳升 <strong>15%</strong>；规避 <code>€20.01–€22.99</code> 悬崖区（卡 <code>€19.99</code> 或提到 <code>€24.99+</code>）。<br>
+    • <strong>IE 走 UK 仓远程配送</strong>：货值 <code>≤ €150</code> 前台固定叠加进口费 <code>€6.15 = (€3+€2)×1.23</code>，后台按「目标前台价 − €6.15」倒推；DE 补货上架前须回调。<br>
+    • <strong>SA 沙特站</strong>：后台录入价<strong>不含 15% VAT</strong>（前台含税价 ≈ 后台价 × 1.15）。<br>
+    • <strong>AE 远程配送</strong>：严禁定价 <code>&lt; AED 100</code>（丢 Buy Box）；前台外加 5% 进口 VAT，临界品压在 <code>≤ AED 300</code> 免 5% 关税。<br>
+    • <strong>2027-04-01 库龄红线</strong>：超龄起罚提前至 <code>181 天</code>，备货红线收紧至 180 天；DE 无成交新品禁开 Coupon。<br>
+    • <strong>Non-EU4 新品 5% 优惠</strong>：PL / NL / BE / IE 符合条件的 Prime 新品享 <strong>5% 佣金</strong>（120 天，父体共享标件 100 件 / 大件 50 件）；到期或超额自动回 15%。<br>
+    • <strong>双维度运营费（取其小）</strong>：店铺维度默认 <code>DE 5% / 其他 7%</code>；若该产品在对账单中有固定特例费率（如三层钢 <code>3%</code>、不粘/拆柄 <code>3.5%</code>、铸铁新品 <code>4%</code>），按 <code>min(店铺费率, 产品费率)</code> 实收。
+  </section>
+</div>
+<div class="toast" id="toast">已复制到剪贴板</div>
+
+<script>
+const SITES = [
+  { code: "DE", vat: 0.19, ref: 0.15, cur: "EUR", rolePan: "核心跑量主站", roleEfn: "核心跑量主站" },
+  { code: "FR", vat: 0.20, ref: 0.15, cur: "EUR", rolePan: "泛欧次主力跑量", roleEfn: "EFN 防亏" },
+  { code: "NL", vat: 0.21, ref: 0.15, cur: "EUR", rolePan: "近邻顺带跑量", roleEfn: "近邻顺带跑量" },
+  { code: "PL", vat: 0.23, ref: 0.15, cur: "PLN", rolePan: "泛欧本地跑量", roleEfn: "泛欧本地跑量" },
+  { code: "BE", vat: 0.21, ref: 0.15, cur: "EUR", rolePan: "自然单保利", roleEfn: "自然单保利" },
+  { code: "IE", vat: 0.23, ref: 0.15, cur: "EUR", rolePan: "爱尔兰自然保利", roleEfn: "爱尔兰自然保利" },
+  { code: "SE", vat: 0.25, ref: 0.15, cur: "SEK", rolePan: "高税率保利", roleEfn: "高税率保利" },
+  { code: "IT", vat: 0.22, ref: 0.15, cur: "EUR", rolePan: "泛欧跑量", roleEfn: "EFN 防亏" },
+  { code: "ES", vat: 0.21, ref: 0.15, cur: "EUR", rolePan: "泛欧跑量", roleEfn: "EFN 防亏" },
+  { code: "SA", vat: 0.00, ref: 0.09, cur: "SAR", rolePan: "中东高毛利(后台不含税)", roleEfn: "中东高毛利(后台不含税)" },
+  { code: "AE", vat: 0.00, ref: 0.10, cur: "AED", rolePan: "中东高毛利", roleEfn: "中东高毛利" }
+];
+
+const EU_FUEL_SITES = new Set(["DE","FR","NL","PL","BE","IE","SE","IT","ES"]);
+const NON_EU4_SITES = new Set(["PL","NL","BE","IE"]);
+
+function num(id, fallback = 0) {
+  const v = parseFloat(document.getElementById(id).value);
+  return Number.isFinite(v) ? v : fallback;
+}
+
+function optNum(id) {
+  const raw = document.getElementById(id).value.trim();
+  if (!raw) return null;
+  const v = parseFloat(raw);
+  return Number.isFinite(v) ? v : null;
+}
+
+function estimateFba(site, deFba, tier, itPan, esPan, frPan, fuel2027) {
+  let fee = deFba;
+  let tag = "实时/API";
+  if (site !== "DE") {
+    if (tier === "oversize") {
+      if (site === "FR") { fee = frPan ? Math.max(deFba + 2.8, 9.9) : 28.0; tag = frPan ? "泛欧本地" : "EFN大件"; }
+      else if (site === "NL") { fee = Math.max(deFba + 1.8, 8.6); tag = "近邻本地"; }
+      else if (site === "BE") { fee = Math.max(deFba + 2.8, 9.8); tag = "跨境配送"; }
+      else if (site === "IE") { fee = Math.max(deFba + 5.8, 12.0); tag = "IE大件"; }
+      else if (site === "PL") { fee = 2.00; tag = "PL泛欧本地"; }
+      else if (site === "SE") { fee = Math.max(deFba + 3.8, 10.5); tag = "SE高配"; }
+      else if (site === "IT") { fee = itPan ? Math.max(deFba + 2.8, 9.9) : 27.5; tag = itPan ? "泛欧本地" : "EFN大件"; }
+      else if (site === "ES") { fee = esPan ? Math.max(deFba + 2.8, 9.9) : 27.5; tag = esPan ? "泛欧本地" : "EFN大件"; }
+      else if (site === "SA") { fee = Math.max(deFba + 3.5, 10.5); tag = "SA大件"; }
+      else if (site === "AE") { fee = Math.max(deFba + 1.8, 9.0); tag = "AE大件"; }
+    } else {
+      if (site === "FR") { fee = frPan ? deFba + 1.5 : 16.0; tag = frPan ? "泛欧本地" : "EFN标件"; }
+      else if (site === "NL") { fee = deFba + 1.0; tag = "近邻本地"; }
+      else if (site === "BE") { fee = deFba + 1.5; tag = "跨境配送"; }
+      else if (site === "IE") { fee = Math.max(deFba + 2.0, 6.0); tag = "IE标件"; }
+      else if (site === "PL") { fee = 1.35; tag = "PL泛欧本地"; }
+      else if (site === "SE") { fee = deFba + 2.5; tag = "SE高配"; }
+      else if (site === "IT") { fee = itPan ? deFba + 1.5 : 16.0; tag = itPan ? "泛欧本地" : "EFN标件"; }
+      else if (site === "ES") { fee = esPan ? deFba + 1.5 : 16.0; tag = esPan ? "泛欧本地" : "EFN标件"; }
+      else if (site === "SA") { fee = 7.80; tag = "SA标件"; }
+      else if (site === "AE") { fee = 6.60; tag = "AE标件"; }
+    }
+  }
+  fee = Math.round(fee * 100) / 100;
+  if (fuel2027 && EU_FUEL_SITES.has(site)) {
+    fee = Math.round(fee * 1.02 * 100) / 100;
+    tag += "+2%燃油";
+  }
+  return { fee, tag };
+}
+
+function roundPsychEur(price) {
+  if (price >= 100) return Math.ceil(price / 5.0) * 5.0 - 0.01;
+  return Math.ceil(price) - 0.01;
+}
+
+function formatLocal(eurPrice, cur, fx) {
+  if (cur === "EUR") {
+    return { main: `€${eurPrice.toFixed(2)}`, sub: "", effEur: eurPrice, localVal: eurPrice };
+  }
+  const raw = eurPrice * fx;
+  if (cur === "PLN") {
+    const val = Math.round(raw / 10.0) * 10.0 - 0.01;
+    return { main: `${val.toFixed(2)} PLN`, sub: "", effEur: val / fx, localVal: val };
+  }
+  if (cur === "SEK") {
+    const val = Math.round(raw / 10.0) * 10 - 1;
+    return { main: `${val.toLocaleString()} SEK`, sub: "", effEur: val / fx, localVal: val };
+  }
+  if (cur === "SAR") {
+    const val = Math.round(raw / 10.0) * 10 - 1;
+    const front = Math.round(val * 1.15);
+    return { main: `${val} SAR`, sub: `前台含税 ≈ ${front} SAR`, effEur: val / fx, localVal: val };
+  }
+  if (cur === "AED") {
+    const val = Math.round(raw / 10.0) * 10 - 1;
+    const front = Math.round(val * 1.05);
+    return { main: `${val} AED`, sub: `前台含5%税 ≈ ${front} AED`, effEur: val / fx, localVal: val };
+  }
+  return { main: `${raw.toFixed(2)} ${cur}`, sub: "", effEur: eurPrice, localVal: raw };
+}
+
+function profitClass(p) {
+  if (p < 0) return "profit-neg";
+  if (p < 5) return "profit-low";
+  return "profit-pos";
+}
+
+let lastMarkdown = "";
+
+function calculate() {
+  const name = document.getElementById("prodName").value.trim() || "未命名产品";
+  const exCur = document.getElementById("exCurrency").value;
+  const exCost = num("exCost", 0);
+  const fxUsd = Math.max(0.01, num("fxUsd", 1.1468));
+  const exEur = exCur === "USD" ? exCost / fxUsd : exCost;
+  document.getElementById("exEurBadge").textContent = `折合出厂 €${exEur.toFixed(2)}`;
+
+  const freight = num("freight", 0);
+  const freightCons = optNum("freightCons");
+  const deFba = num("deFba", 0);
+  const storage = num("storage", 1.5);
+  const tier = document.getElementById("tier").value;
+  const dePriceInput = optNum("dePrice");
+  const targetProfit = num("targetProfit", 10);
+  const efnMinProfit = num("efnMinProfit", 6.5);
+  const retRate = num("retRate", 5) / 100;
+  const opDeStore = num("opDe", 5) / 100;
+  const opOtherStore = num("opOther", 7) / 100;
+  const opProdInput = optNum("opProd");
+  const opProd = opProdInput !== null ? opProdInput / 100 : null;
+  const opDe = opProd !== null ? Math.min(opDeStore, opProd) : opDeStore;
+  const opOther = opProd !== null ? Math.min(opOtherStore, opProd) : opOtherStore;
+  const opProdLabel = opProd !== null ? ` · 产品特例 ${(opProd * 100).toFixed(1)}%（取其小）` : "";
+  const frPan = document.getElementById("frPanEu").checked;
+  const itPan = document.getElementById("itPanEu").checked;
+  const esPan = document.getElementById("esPanEu").checked;
+  const lowPriceComm = document.getElementById("lowPriceComm").checked;
+  const nonEu5Main = document.getElementById("nonEu5Main").checked;
+  const fuel2027 = document.getElementById("fuel2027").checked;
+  const showMe = document.getElementById("showMe").checked;
+  const showNewSel = document.getElementById("showNewSel").checked;
+
+  const fxMap = {
+    EUR: 1.0,
+    PLN: Math.max(0.01, num("fxPln", 4.25)),
+    SEK: Math.max(0.01, num("fxSek", 11.40)),
+    SAR: Math.max(0.01, num("fxSar", 4.21)),
+    AED: Math.max(0.01, num("fxAed", 4.12))
+  };
+
+  const nonFbaFixed = exEur + freight + storage;
+  const nonFbaCons = freightCons !== null ? exEur + freightCons + storage : null;
+
+  const deFbaObj = estimateFba("DE", deFba, tier, itPan, esPan, frPan, fuel2027);
+  let deEurRef = dePriceInput;
+  if (deEurRef === null) {
+    const deVar = (0.19 / 1.19) + 0.15 + retRate + opDe;
+    deEurRef = roundPsychEur((nonFbaFixed + deFbaObj.fee + targetProfit) / Math.max(0.05, 1.0 - deVar));
+    if (lowPriceComm && deEurRef <= 20.00) {
+      const deVarLow = (0.19 / 1.19) + 0.08 + retRate + opDe;
+      deEurRef = Math.min(20.00, roundPsychEur((nonFbaFixed + deFbaObj.fee + targetProfit) / Math.max(0.05, 1.0 - deVarLow)));
+    }
+  }
+
+  const tbody = document.getElementById("resultBody");
+  tbody.innerHTML = "";
+  const alerts = [];
+  const cliffSites = [];
+  let aeVal = null;
+  let ieVal = null;
+  const efnSites = [];
+
+  const mdLines = [
+    `### EU + 中东全站点定价测算：${name}`,
+    `- 口径：出厂 \`€${exEur.toFixed(2)}\` | 头程 \`€${freight.toFixed(2)}\`${freightCons !== null ? `（保守 €${freightCons.toFixed(2)}）` : ""} | 仓储 \`€${storage.toFixed(2)}\` | 尺寸 \`${tier}\` | 退货 \`${(retRate*100).toFixed(0)}%\` | 运营费 \`店铺 DE ${(opDeStore*100).toFixed(1)}% / 其他 ${(opOtherStore*100).toFixed(1)}%${opProd !== null ? `，产品 ${(opProd*100).toFixed(1)}% 取其小` : ""} → 实取 DE ${(opDe*100).toFixed(1)}% / 其他 ${(opOther*100).toFixed(1)}%\`${fuel2027 ? " | 含2%燃油费" : ""}`,
+    "",
+    `| 站点 | 角色定位 | 建议后台标价 | 折合 EUR | VAT | 佣金 | 运营费 | 预估配送费 | 运营费后利润${nonFbaCons !== null ? "(保守)" : ""} | 保本 ACoS | 运营费前利润 |`,
+    `|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|`
+  ];
+
+  for (const s of SITES) {
+    if (!showMe && (s.code === "SA" || s.code === "AE")) continue;
+    const fx = fxMap[s.cur];
+    const vatGross = s.vat > 0 ? s.vat / (1.0 + s.vat) : 0.0;
+    const storeOpRate = s.code === "DE" ? opDeStore : opOtherStore;
+    const opRate = s.code === "DE" ? opDe : opOther;
+    const opFromProd = opProd !== null && opProd < storeOpRate;
+    const fba = estimateFba(s.code, deFba, tier, itPan, esPan, frPan, fuel2027);
+    const isEfn = fba.tag.includes("EFN");
+    if (isEfn) efnSites.push(s.code);
+    const role = isEfn ? s.roleEfn : s.rolePan;
+
+    const isNonEu5 = nonEu5Main && NON_EU4_SITES.has(s.code);
+    const planRef = isNonEu5 ? 0.05 : s.ref;
+    const varBase = vatGross + planRef + retRate + opRate;
+    let eurPrice = deEurRef;
+    if (s.code === "DE") {
+      eurPrice = deEurRef;
+    } else if (s.code === "SA" || s.code === "AE") {
+      const deNetEur = deEurRef / 1.19;
+      const minProfEur = (nonFbaFixed + fba.fee + targetProfit) / Math.max(0.05, 1.0 - varBase);
+      eurPrice = Math.max(deNetEur, minProfEur);
+    } else {
+      const tgt = isEfn ? efnMinProfit : targetProfit;
+      const rawEur = (nonFbaFixed + fba.fee + tgt) / Math.max(0.05, 1.0 - varBase);
+      eurPrice = roundPsychEur(rawEur);
+    }
+
+    const fmt = formatLocal(eurPrice, s.cur, fx);
+    let effRef = planRef;
+    let commBadge = "";
+    if (isNonEu5) {
+      commBadge = ' <span class="badge badge-ok" style="padding:0 5px;">5%新品</span>';
+    } else if (lowPriceComm && s.code !== "SA" && s.code !== "AE" && fmt.effEur <= 20.00) {
+      effRef = 0.08;
+      commBadge = ' <span class="badge badge-ok" style="padding:0 5px;">低价</span>';
+    }
+    const varAfter = vatGross + effRef + retRate + opRate;
+    const varBefore = vatGross + effRef + retRate;
+
+    const pAfter = fmt.effEur * (1.0 - varAfter) - (nonFbaFixed + fba.fee);
+    const pBefore = fmt.effEur * (1.0 - varBefore) - (nonFbaFixed + fba.fee);
+    const acosAfter = fmt.effEur > 0 ? (pAfter / fmt.effEur) * 100.0 : 0;
+    const pCons = nonFbaCons !== null ? fmt.effEur * (1.0 - varAfter) - (nonFbaCons + fba.fee) : null;
+    const pAfter15 = isNonEu5 ? fmt.effEur * (1.0 - (vatGross + 0.15 + retRate + opRate)) - (nonFbaFixed + fba.fee) : null;
+
+    if (!isNonEu5 && lowPriceComm && s.code !== "SA" && s.code !== "AE" && fmt.effEur > 20.00 && fmt.effEur < 23.00) {
+      cliffSites.push(`${s.code} (€${fmt.effEur.toFixed(2)})`);
+    }
+    if (s.code === "AE") aeVal = fmt.localVal;
+    if (s.code === "IE") ieVal = fmt.effEur;
+
+    const tr = document.createElement("tr");
+    if (isEfn) tr.className = "row-efn";
+    tr.innerHTML = `
+      <td><strong>${s.code}</strong></td>
+      <td>${role}</td>
+      <td><span class="price-main">${fmt.main}</span>${fmt.sub ? `<span class="sub-note">${fmt.sub}</span>` : ""}</td>
+      <td>€${fmt.effEur.toFixed(2)}</td>
+      <td>${(vatGross * 100).toFixed(1)}%</td>
+      <td>${(effRef * 100).toFixed(0)}%${commBadge}</td>
+      <td>${(opRate * 100).toFixed(1)}%${opFromProd ? `<span class="sub-note" style="color:#059669;">产品&lt;店铺${(storeOpRate*100).toFixed(0)}%</span>` : ""}</td>
+      <td>€${fba.fee.toFixed(2)}<span class="sub-note">${fba.tag}</span></td>
+      <td class="${profitClass(pAfter)}">€${pAfter.toFixed(2)}${pCons !== null ? `<span class="sub-note">保守 €${pCons.toFixed(2)}</span>` : ""}${pAfter15 !== null ? `<span class="sub-note" style="color:${pAfter15 < 0 ? '#dc2626' : '#6b7280'};">15%期 €${pAfter15.toFixed(2)}</span>` : ""}</td>
+      <td class="${profitClass(pAfter)}">${acosAfter.toFixed(1)}%</td>
+      <td>€${pBefore.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+
+    const mdPrice = fmt.sub ? `${fmt.main} (${fmt.sub})` : fmt.main;
+    const mdProf = pCons !== null ? `€${pAfter.toFixed(2)} (€${pCons.toFixed(2)})` : (pAfter15 !== null ? `€${pAfter.toFixed(2)} (15%期 €${pAfter15.toFixed(2)})` : `€${pAfter.toFixed(2)}`);
+    mdLines.push(`| **${s.code}** | ${role} | **\`${mdPrice}\`** | €${fmt.effEur.toFixed(2)} | ${(vatGross*100).toFixed(1)}% | ${(effRef*100).toFixed(0)}%${isNonEu5 ? "(新品)" : ""} | ${(opRate*100).toFixed(1)}% | €${fba.fee.toFixed(2)} (${fba.tag}) | ${mdProf} | ${acosAfter.toFixed(1)}% | €${pBefore.toFixed(2)} |`);
+  }
+
+  document.getElementById("summaryPill").textContent = `DE 基准 €${deEurRef.toFixed(2)} · 固定成本 €${nonFbaFixed.toFixed(2)} · 实取运营费 DE ${(opDe*100).toFixed(1)}% / 其他 ${(opOther*100).toFixed(1)}%${opProdLabel}`;
+
+  // Smart rule alerts
+  if (cliffSites.length > 0) {
+    alerts.push(`<div class="alert alert-danger"><strong>⚠️ EU 佣金悬崖预警：</strong> ${cliffSites.join("、")} 落在 <code>€20.01–€22.99</code> 区间，佣金已从 8% 跳升至 15%。建议要么压到 <strong>€19.99</strong> 吃 8%，要么一步提到 <strong>€24.99+</strong>。</div>`);
+  }
+  if (aeVal !== null && aeVal < 100) {
+    alerts.push(`<div class="alert alert-danger"><strong>⚠️ AE 远程配送红线：</strong>当前 <strong>${aeVal} AED &lt; 100 AED</strong>，会触发国际运费丢失 Buy Box！</div>`);
+  } else if (aeVal !== null && aeVal > 300 && aeVal <= 340) {
+    alerts.push(`<div class="alert alert-warn"><strong>💡 AE 关税临界提醒：</strong>当前 <strong>${aeVal} AED</strong> 刚过 <code>300 AED</code> 免税线（将多收 5% 关税），可评估是否压到 <strong>299 AED</strong>。</div>`);
+  }
+  if (ieVal !== null && ieVal <= 150) {
+    const ieBg = Math.max(0, ieVal - 6.15);
+    alerts.push(`<div class="alert alert-info"><strong>ℹ️ IE 走 UK 仓提醒：</strong>货值 ≤€150 前台固定叠加 <code>€6.15</code> 进口费；若 DE 断货切 UK 仓，后台录入价须按「目标前台价 − €6.15 ≈ <strong>€${ieBg.toFixed(2)}</strong>」倒推，DE 补货前回调。</div>`);
+  }
+  if (efnSites.length > 0) {
+    alerts.push(`<div class="alert alert-warn"><strong>⚠️ EFN 防亏提醒：</strong> ${efnSites.join(" / ")} 当前按 EFN 计费，BIL 同步后须手动改回防亏价且不开广告。</div>`);
+  }
+  document.getElementById("alerts").innerHTML = alerts.join("");
+
+  // Non-EU4 3-stage table
+  const nsCard = document.getElementById("newSelCard");
+  nsCard.style.display = showNewSel ? "block" : "none";
+  if (showNewSel) {
+    const quotaUnits = tier === "standard" ? 100 : 50;
+    document.getElementById("nsQuotaBadge").textContent = `${tier === "standard" ? "标准尺寸" : "大件"}父体限 ${quotaUnits} 件 / 120 天`;
+    const nsBody = document.getElementById("newSelBody");
+    nsBody.innerHTML = "";
+    const nsMeta = [
+      { code: "PL", tierNote: "第一梯队(必冲)", vat: 0.23, cur: "PLN" },
+      { code: "NL", tierNote: "第一梯队(必冲)", vat: 0.21, cur: "EUR" },
+      { code: "BE", tierNote: "第二梯队(≥€55冲)", vat: 0.21, cur: "EUR" },
+      { code: "IE", tierNote: "第二梯队(≥€55冲)", vat: 0.23, cur: "EUR" }
+    ];
+    mdLines.push("", `### Non-EU4 5% 新选品 3 阶段定价（${tier === "standard" ? "标准件限 100 件" : "大件限 50 件"} / 父体共享 / 120 天）`, "", "| 站点 | 梯队建议 | 预估FBA | Stage 1 破冰价 | 破冰5%费后利(费前) | Stage 2 收割价 | 收割5%保本 | Stage 3 回调价(15%) | 15%费后利(保本) | 满额可省佣金 |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|");
+
+    for (const m of nsMeta) {
+      const fx = fxMap[m.cur];
+      const vatG = m.vat / (1.0 + m.vat);
+      const fba = estimateFba(m.code, deFba, tier, itPan, esPan, frPan, fuel2027);
+      const fixed = nonFbaFixed + fba.fee;
+
+      const v15 = vatG + 0.15 + retRate + opOther;
+      const s3Raw = (fixed + targetProfit) / Math.max(0.05, 1.0 - v15);
+      const s3 = formatLocal(roundPsychEur(s3Raw), m.cur, fx);
+      const s3P15 = s3.effEur * (1.0 - v15) - fixed;
+
+      const v5 = vatG + 0.05 + retRate + opOther;
+      const v5Pre = vatG + 0.05 + retRate;
+      const be5Eur = fixed / Math.max(0.05, 1.0 - v5);
+      const s1Raw = Math.max(be5Eur + 0.5, s3.effEur * 0.85);
+      const s1 = formatLocal(roundPsychEur(s1Raw), m.cur, fx);
+      const s1P5A = s1.effEur * (1.0 - v5) - fixed;
+      const s1P5B = s1.effEur * (1.0 - v5Pre) - fixed;
+
+      const s2Raw = Math.min(s3.effEur, Math.max(s1.effEur * 1.06, (fixed + Math.max(targetProfit, s3.effEur * 0.16)) / Math.max(0.05, 1.0 - v5)));
+      const s2 = formatLocal(roundPsychEur(s2Raw), m.cur, fx);
+      const s2P5A = s2.effEur * (1.0 - v5) - fixed;
+      const maxSaveEur = s2.effEur * 0.10 * quotaUnits;
+      const tLabel = (m.code === "BE" || m.code === "IE") && s3.effEur < 55 ? "⚠️低客单(<€55)不强冲" : m.tierNote;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${m.code}</strong></td>
+        <td>${tLabel}</td>
+        <td>€${fba.fee.toFixed(2)}</td>
+        <td><span class="price-main">${s1.main}</span></td>
+        <td class="${profitClass(s1P5A)}">€${s1P5A.toFixed(2)} <span class="sub-note">费前 €${s1P5B.toFixed(2)}</span></td>
+        <td><strong>${s2.main}</strong></td>
+        <td class="profit-pos">${((s2P5A / s2.effEur) * 100).toFixed(1)}%</td>
+        <td>${s3.main}</td>
+        <td>€${s3P15.toFixed(2)} <span class="sub-note">${((s3P15 / s3.effEur) * 100).toFixed(1)}%</span></td>
+        <td class="profit-pos">€${maxSaveEur.toFixed(0)}<span class="sub-note">单件 €${(s2.effEur * 0.10).toFixed(2)} × ${quotaUnits}</span></td>
+      `;
+      nsBody.appendChild(tr);
+
+      mdLines.push(`| **${m.code}** | ${tLabel} | €${fba.fee.toFixed(2)} | **\`${s1.main}\`** | €${s1P5A.toFixed(2)} (€${s1P5B.toFixed(2)}) | \`${s2.main}\` | ${((s2P5A/s2.effEur)*100).toFixed(1)}% | \`${s3.main}\` | €${s3P15.toFixed(2)} (${((s3P15/s3.effEur)*100).toFixed(1)}%) | €${maxSaveEur.toFixed(0)} |`);
+    }
+  }
+
+  lastMarkdown = mdLines.join("\n");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+// Event bindings
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", calculate);
+  el.addEventListener("change", calculate);
+});
+
+document.querySelectorAll(".presets .btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".presets .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("opProd").value = btn.dataset.opProd;
+    calculate();
+  });
+});
+
+document.getElementById("opProd").addEventListener("input", () => {
+  const val = document.getElementById("opProd").value.trim();
+  document.querySelectorAll(".presets .btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.opProd === val);
+  });
+});
+
+document.getElementById("btnCopyMd").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(lastMarkdown);
+    showToast("Markdown 表格已复制");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = lastMarkdown;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("Markdown 表格已复制");
+  }
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  document.getElementById("prodName").value = "";
+  document.getElementById("exCurrency").value = "USD";
+  document.getElementById("exCost").value = "24.67";
+  document.getElementById("freight").value = "6.00";
+  document.getElementById("freightCons").value = "";
+  document.getElementById("deFba").value = "7.69";
+  document.getElementById("storage").value = "1.50";
+  document.getElementById("tier").value = "oversize";
+  document.getElementById("dePrice").value = "";
+  document.getElementById("targetProfit").value = "10.0";
+  document.getElementById("efnMinProfit").value = "6.5";
+  document.getElementById("retRate").value = "5.0";
+  document.getElementById("opDe").value = "5.0";
+  document.getElementById("opOther").value = "7.0";
+  document.getElementById("opProd").value = "";
+  document.getElementById("frPanEu").checked = true;
+  document.getElementById("itPanEu").checked = false;
+  document.getElementById("esPanEu").checked = false;
+  document.getElementById("lowPriceComm").checked = true;
+  document.getElementById("nonEu5Main").checked = false;
+  document.getElementById("fuel2027").checked = false;
+  document.getElementById("showMe").checked = true;
+  document.getElementById("showNewSel").checked = true;
+  document.getElementById("fxUsd").value = "1.1468";
+  document.getElementById("fxPln").value = "4.25";
+  document.getElementById("fxSek").value = "11.40";
+  document.getElementById("fxSar").value = "4.21";
+  document.getElementById("fxAed").value = "4.12";
+  document.querySelectorAll(".presets .btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+  calculate();
+});
+
+calculate();
+</script>
+</body>
+</html>
